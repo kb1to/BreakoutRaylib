@@ -8,25 +8,29 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(raylib QUIET)
 if (NOT raylib_FOUND)
     include(FetchContent)
+
+    # Use extraction time for file timestamps (avoids a warning on CMake 3.24+)
+    if (POLICY CMP0135)
+        cmake_policy(SET CMP0135 NEW)
+    endif()
+
     set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
     FetchContent_Declare(
         raylib
-        GIT_REPOSITORY https://github.com/raysan5/raylib.git
-        GIT_TAG 5.5
+        URL https://github.com/raysan5/raylib/archive/refs/tags/5.5.tar.gz
     )
     FetchContent_MakeAvailable(raylib)
 endif()
 
-add_executable(Breakout
+add_executable(${PROJECT_NAME}
     src/main.c
     src/parser.c
     src/game_manager.c
     src/asset_manager.c
     src/background.c
+    src/menu.c 
+    src/button.c
 )
-
-
-
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic -g)

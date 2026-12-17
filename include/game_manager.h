@@ -9,7 +9,8 @@
 typedef enum{
     SETTINGS,
     MENU,
-    PLAYING
+    PLAYING,
+    END
 }State;
 
 typedef struct {

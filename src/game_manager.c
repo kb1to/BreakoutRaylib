@@ -14,5 +14,6 @@ void init_settings_change(GameManager gm){
     }
 
     InitWindow(gm.settings.window.width,gm.settings.window.height, NAME);
+    SetWindowPosition(100, 100);
 
 }

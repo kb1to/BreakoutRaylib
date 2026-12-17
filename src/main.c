@@ -1,52 +1,52 @@
+#include "game_manager.h"
 #include "parser.h"
 #include "background.h"
+#include "raylib.h"
 #include <math.h>
+#include "button.h"
+#include "menu.h"
 
-typedef enum {
-    BUTTON_BACK,
-    BUTTON_PLAY,
-    BUTTON_SETTINGS,
-    BUTTON_EMPTY,
-    BUTTON_COUNT
-} ButtonType;
+void draw_settings(Background *bg, Button buttons[BUTTON_COUNT], Camera2D camera){
+    const int count = 6;
+    const float offset = 10.0f;
+    const float shiftRight = 150.0f;
 
-typedef struct {
-    ButtonType type;
-    Texture2D *texture;
-    Rectangle source_normal;
-    Rectangle source_hover;
-    Rectangle destination;
-    bool hovered;
-} Button;
+    Button template = buttons[BUTTON_EMPTY];
 
+    const float center = GAME_WIDTH / 2.0f + shiftRight;
 
-void drawButton(Button button){
-    if(button.hovered){
-        DrawTexturePro(*button.texture, button.source_hover, button.destination, (Vector2){0,0}, 0.0, WHITE);
-    }
-    else{
-        DrawTexturePro(*button.texture, button.source_normal, button.destination, (Vector2){0,0}, 0.0, WHITE);
-    }
-}
+    const float left = center - template.destination.width - offset;
+    const float right = center + offset;
 
-void draw_menu(Background *background, Camera2D *camera,
-               Button buttons[BUTTON_COUNT])
-{
+    float totalHeight = 3 * template.destination.height + 2 * offset;
+    float startY = (GAME_HEIGHT - totalHeight) / 2.0f;
+
     BeginDrawing();
-
     ClearBackground(RAYWHITE);
 
-    BeginMode2D(*camera);
+    BeginMode2D(camera);
+        drawBackground(bg);
 
-    drawBackground(background);
-    drawButton(buttons[BUTTON_PLAY]);
+        for(int i = 0; i < count; ++i) {
+            Button bt = template;
+
+            int row = i % 3;
+
+            if(i >= 3){
+                bt.destination.x = left;
+            }
+            else {
+                bt.destination.x = right;
+            }
+
+            bt.destination.y = startY + row * (template.destination.height + offset);
+
+            drawButton(bt);
+        }
 
     EndMode2D();
-
     EndDrawing();
 }
-
-
 
 int main(void){
 
@@ -77,16 +77,16 @@ int main(void){
         {"orange_crack", &asset_manager.brick_orange_crack},
         {"yellow_crack",&asset_manager.brick_yellow_crack},
         {"red_crack", &asset_manager.brick_red_crack},
-        {"button_sprite",&asset_manager.button_sprite},
+        {"Button",&asset_manager.button_sprite},
     };
 
 
 
-const float srcWidth = 792.0f;
-const float srcHeight = 296.0f;
+    const float srcWidth = 182.0f;
+    const float srcHeight = 191.0f;
 
-const float destWidth = 396.0f;
-const float destHeight = 148.0f;
+    const float destWidth = 182.0f;
+    const float destHeight = 191.0f;
 
     update_settings_from_file(game_manager.settings, definitions);
     init_settings_change(game_manager);
@@ -94,47 +94,56 @@ const float destHeight = 148.0f;
     Background background = {0};
     init_background(&background, &asset_manager.background);
 
-   const float centerX = (GAME_WIDTH - destWidth) / 2.0f;
-const float menuStartY = (GAME_HEIGHT - (destHeight * 2 + 40.0f)) / 2.0f;
+    const float centerX = (GAME_WIDTH - destWidth) / 2.0f;
+    const float menuStartY = (GAME_HEIGHT - (destHeight * 2 + 40.0f)) / 2.0f;
+
+    const float emptyWidth = 427;
+    const float emptyHeight = 190;
+
+
 
 Button buttons[BUTTON_COUNT] = {
     {
         BUTTON_BACK,
         &asset_manager.button_sprite,
-        {480, 104, srcWidth, srcHeight},
-        {1416, 104, srcWidth, srcHeight},
-        {40, 40, 198, 74},
+        {197, 1190, srcWidth, srcHeight},
+        {401, 1190, srcWidth, srcHeight},
+        {40, 40, destWidth / 2, destHeight / 2},
         false
     },
     {
         BUTTON_PLAY,
         &asset_manager.button_sprite,
-        {480, 440, srcWidth, srcHeight},
-        {1416, 440, srcWidth, srcHeight},
-        {centerX, menuStartY, destWidth, destHeight},
+        {197, 972, srcWidth, srcHeight},
+        {401, 972, srcWidth, srcHeight},
+        {centerX - 40.0f, menuStartY + 40.0f, destWidth, destHeight},
         false
     },
     {
         BUTTON_SETTINGS,
         &asset_manager.button_sprite,
-        {480, 778, srcWidth, srcHeight},
-        {1416, 778, srcWidth, srcHeight},
-        {centerX, menuStartY + destHeight + 40.0f, destWidth, destHeight},
+        {3093, 319, srcWidth, srcHeight},
+        {3297, 319, srcWidth, srcHeight},
+        {centerX + destWidth + 40.0f, menuStartY + 40.0f, destWidth, destHeight},
         false
     },
     {
         BUTTON_EMPTY,
         &asset_manager.button_sprite,
-        {480, 1114, srcWidth, srcHeight},
-        {1416, 1114, srcWidth, srcHeight},
-        {centerX, menuStartY + 2 * (destHeight + 40.0f), destWidth, destHeight},
+        {172, 433, emptyWidth, emptyHeight},
+        {629, 433, emptyWidth, emptyHeight},
+        {centerX, menuStartY , emptyWidth, emptyHeight},
         false
     }
 };
+    if(IsCursorHidden()){
+        ShowCursor();
+    }
 
     game_manager.state = MENU;
+    bool running = true;
 
-    while(!WindowShouldClose()){
+    while(!WindowShouldClose() && running){
         float scale_x = (float)GetScreenWidth() / GAME_WIDTH;
         float scale_y = (float)GetScreenHeight() / GAME_HEIGHT;
 
@@ -153,10 +162,17 @@ Button buttons[BUTTON_COUNT] = {
         switch (game_manager.state)
         {
         case MENU:
+            menu_check_click(buttons, &game_manager, camera);
             draw_menu(&background, &camera, buttons);
             break;
-        
+        case END:
+            running = false;
+            break;
+        case SETTINGS:
+            draw_settings(&background, buttons, camera);
+            break;
         default:
+            
             break;
         }
 
