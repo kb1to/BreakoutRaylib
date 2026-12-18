@@ -4,6 +4,8 @@
 #define SETTINGS_FILE "./settings.ini"
 
 
+
+
 int get_last_before_null(char*row){
     return (strlen(row) - 1);
 }
@@ -29,9 +31,9 @@ bool parse(char**key, char**value, char*row){
     return true;
 }
 
-void update_settings_from_file(Settings settings, Setting_Definition definitions[7]){
+void update_settings_from_file(FILE*input_file, Setting_Definition* definitions){
     char line[BUFFER] = "";
-    while(fgets(line,BUFFER,settings.setting_file)){
+    while(fgets(line,BUFFER,input_file)){
         remove_newline(line);
         char *left = NULL;
         char *right = NULL;
@@ -59,4 +61,5 @@ void update_settings_from_file(Settings settings, Setting_Definition definitions
         
     }
 }
+
 

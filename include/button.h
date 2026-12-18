@@ -1,5 +1,6 @@
 #pragma once
 #include "game_manager.h"
+#include <raylib.h>
 
 typedef enum {
     BUTTON_BACK,
@@ -9,6 +10,18 @@ typedef enum {
     BUTTON_COUNT
 } ButtonType;
 
+typedef enum{
+    RESOLUTION,
+    VSYNC,
+    FULLSCREEN,
+    BALLCOUNT,
+    BALLSPEED,
+    PADDLESPEED,
+    NOTHING,
+}Empty_Type;
+
+
+
 typedef struct {
     ButtonType type;
     Texture2D *texture;
@@ -16,6 +29,7 @@ typedef struct {
     Rectangle source_hover;
     Rectangle destination;
     bool hovered;
+    char text[64];
 } Button;
 
 

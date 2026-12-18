@@ -10,6 +10,7 @@ typedef enum{
     SETTINGS,
     MENU,
     PLAYING,
+    PLAYING_PREPARE,
     END
 }State;
 
@@ -17,8 +18,13 @@ typedef struct {
     State state;
     Settings settings;
     bool window_active;
+    bool game_loaded;
+    bool game_playing;
+    bool bricks;
 }GameManager;
 
 
 
-void init_settings_change(GameManager gm);
+void apply_settings_change(Settings* settings) ;
+
+void load_game_settings(GameManager*gm, Setting_Definition* defs);

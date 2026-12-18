@@ -1,4 +1,5 @@
 #include "menu.h"
+#include "game_manager.h"
 
 void menu_check_click(Button buttons[BUTTON_COUNT], GameManager* gm, Camera2D camera){
     for(int button = 0; button < BUTTON_COUNT; ++button)
@@ -8,7 +9,7 @@ void menu_check_click(Button buttons[BUTTON_COUNT], GameManager* gm, Camera2D ca
             switch (buttons[button].type) {
                 case BUTTON_PLAY:
                     {
-                        gm->state = PLAYING;
+                        gm->state = PLAYING_PREPARE;
                         break;
                     }
                 case BUTTON_SETTINGS:

@@ -1,49 +1,93 @@
+#include "asset_manager.h"
+#include "bricks.h"
 #include "game_manager.h"
 #include "parser.h"
 #include "background.h"
 #include "raylib.h"
-#include <math.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
 #include "button.h"
 #include "menu.h"
+#include "settings.h"
+#include <math.h>
+#include "ball.h"
+#include "playing.h"
 
-void draw_settings(Background *bg, Button buttons[BUTTON_COUNT], Camera2D camera){
-    const int count = 6;
-    const float offset = 10.0f;
-    const float shiftRight = 150.0f;
+void init_bricks(BricksList* list, AssetManager* am) {
 
-    Button template = buttons[BUTTON_EMPTY];
+    int gap = 5;
 
-    const float center = GAME_WIDTH / 2.0f + shiftRight;
+    int width = (GAME_WIDTH - 40 - gap * (list->cols - 1))
+                / list->cols;
 
-    const float left = center - template.destination.width - offset;
-    const float right = center + offset;
+    int availableHeight = GAME_HEIGHT / 2 - list->top_space;
 
-    float totalHeight = 3 * template.destination.height + 2 * offset;
-    float startY = (GAME_HEIGHT - totalHeight) / 2.0f;
+    int height = (availableHeight - gap * (list->rows - 1))
+                 / list->rows;
 
+    Rectangle src = {
+        0, 0,
+        am->brick_green.width,
+        am->brick_green.height
+    };
+
+    for(int row = 0; row < list->rows; ++row) {
+
+        for(int col = 0; col < list->cols; ++col) {
+
+            Brick* brick = (Brick*)calloc(1, sizeof(Brick));
+
+            brick->color = row % 4;
+
+            switch(brick->color) {
+
+                case GREEN_b:
+                    brick->texture = &am->brick_green;
+                    brick->texture_crack = &am->brick_green_crack;
+                    break;
+
+                case YELLOW_b:
+                    brick->texture = &am->brick_yellow;
+                    brick->texture_crack = &am->brick_yellow_crack;
+                    break;
+
+                case ORANGE_b:
+                    brick->texture = &am->brick_orange;
+                    brick->texture_crack = &am->brick_orange_crack;
+                    break;
+
+                case RED_b:
+                    brick->texture = &am->brick_red;
+                    brick->texture_crack = &am->brick_red_crack;
+                    break;
+            }
+
+            brick->src = src;
+
+            brick->dst = (Rectangle){
+                20 + (col * (width + gap)),
+                (list->top_space) + (row * (height + gap)),
+                width,
+                height
+            };
+
+            list->list[col + row * list->cols] = brick;
+            list->count++;
+        }
+    }
+}
+
+void drawBricks(BricksList*list, Background*bg, Camera2D*camera){
     BeginDrawing();
     ClearBackground(RAYWHITE);
-
-    BeginMode2D(camera);
-        drawBackground(bg);
-
-        for(int i = 0; i < count; ++i) {
-            Button bt = template;
-
-            int row = i % 3;
-
-            if(i >= 3){
-                bt.destination.x = left;
-            }
-            else {
-                bt.destination.x = right;
-            }
-
-            bt.destination.y = startY + row * (template.destination.height + offset);
-
-            drawButton(bt);
-        }
-
+    BeginMode2D(*camera);
+    drawBackground(bg);
+    for(size_t i = 0; i < list->count; ++i)
+    {
+        DrawTexturePro(*list->list[i]->texture, list->list[i]->src, list->list[i]->dst, (Vector2){0,0}, 0, RAYWHITE);
+    }
     EndMode2D();
     EndDrawing();
 }
@@ -52,6 +96,11 @@ int main(void){
 
     GameManager game_manager = {0};
     game_manager.settings.setting_file = fopen(SETTINGS_FILE, "r");
+
+    Paddle paddle = {0};
+    Ball ball = {0};
+    BricksList brick_list = {0};
+
 
     AssetManager asset_manager = {0};
 
@@ -88,8 +137,8 @@ int main(void){
     const float destWidth = 182.0f;
     const float destHeight = 191.0f;
 
-    update_settings_from_file(game_manager.settings, definitions);
-    init_settings_change(game_manager);
+    update_settings_from_file(game_manager.settings.setting_file, definitions);
+    apply_settings_change(&game_manager.settings);
     init_assets(assets);
     Background background = {0};
     init_background(&background, &asset_manager.background);
@@ -100,6 +149,9 @@ int main(void){
     const float emptyWidth = 427;
     const float emptyHeight = 190;
 
+    init_paddle(&paddle,&asset_manager,&game_manager.settings);
+    init_ball(&ball, &asset_manager, &game_manager.settings, &paddle);
+
 
 
 Button buttons[BUTTON_COUNT] = {
@@ -109,7 +161,8 @@ Button buttons[BUTTON_COUNT] = {
         {197, 1190, srcWidth, srcHeight},
         {401, 1190, srcWidth, srcHeight},
         {40, 40, destWidth / 2, destHeight / 2},
-        false
+        false,
+        ""
     },
     {
         BUTTON_PLAY,
@@ -117,7 +170,8 @@ Button buttons[BUTTON_COUNT] = {
         {197, 972, srcWidth, srcHeight},
         {401, 972, srcWidth, srcHeight},
         {centerX - 40.0f, menuStartY + 40.0f, destWidth, destHeight},
-        false
+        false,
+        ""
     },
     {
         BUTTON_SETTINGS,
@@ -125,17 +179,85 @@ Button buttons[BUTTON_COUNT] = {
         {3093, 319, srcWidth, srcHeight},
         {3297, 319, srcWidth, srcHeight},
         {centerX + destWidth + 40.0f, menuStartY + 40.0f, destWidth, destHeight},
-        false
+        false,
+        
+        ""
     },
     {
         BUTTON_EMPTY,
         &asset_manager.button_sprite,
-        {172, 433, emptyWidth, emptyHeight},
+        {   172, 433, emptyWidth, emptyHeight},
         {629, 433, emptyWidth, emptyHeight},
         {centerX, menuStartY , emptyWidth, emptyHeight},
-        false
+        false,
+        ""
     }
-};
+    };
+    
+    Button buttons_settings[6] = {
+        {
+            BUTTON_EMPTY,
+            &asset_manager.button_sprite,
+            {   172, 433, emptyWidth, emptyHeight},
+            {629, 433, emptyWidth, emptyHeight},
+            {centerX, menuStartY , emptyWidth, emptyHeight},
+            false,
+            ""
+        },
+         {
+            BUTTON_EMPTY,
+            &asset_manager.button_sprite,
+            {   172, 433, emptyWidth, emptyHeight},
+            {629, 433, emptyWidth, emptyHeight},
+            {centerX, menuStartY , emptyWidth, emptyHeight},
+            false,
+            ""
+        },
+         {
+            BUTTON_EMPTY,
+            &asset_manager.button_sprite,
+            {   172, 433, emptyWidth, emptyHeight},
+            {629, 433, emptyWidth, emptyHeight},
+            {centerX, menuStartY , emptyWidth, emptyHeight},
+            false,
+            ""
+        },
+         {
+            BUTTON_EMPTY,
+            &asset_manager.button_sprite,
+            {   172, 433, emptyWidth, emptyHeight},
+            {629, 433, emptyWidth, emptyHeight},
+            {centerX, menuStartY , emptyWidth, emptyHeight},
+            false,
+            ""
+        },
+         {
+            BUTTON_EMPTY,
+            &asset_manager.button_sprite,
+            {   172, 433, emptyWidth, emptyHeight},
+            {629, 433, emptyWidth, emptyHeight},
+            {centerX, menuStartY , emptyWidth, emptyHeight},
+            false,
+            ""
+        },
+         {
+            BUTTON_EMPTY,
+            &asset_manager.button_sprite,
+            {   172, 433, emptyWidth, emptyHeight},
+            {629, 433, emptyWidth, emptyHeight},
+            {centerX, menuStartY , emptyWidth, emptyHeight},
+            false,
+            ""
+        }
+    };
+
+    Setting_Definition defs[3] = {
+        {"rows", SETTING_INT,  &brick_list.rows},
+        {"collumns", SETTING_INT,  &brick_list.cols},
+        {"top_space_px", SETTING_INT, &brick_list.top_space},
+    };
+
+
     if(IsCursorHidden()){
         ShowCursor();
     }
@@ -169,7 +291,23 @@ Button buttons[BUTTON_COUNT] = {
             running = false;
             break;
         case SETTINGS:
-            draw_settings(&background, buttons, camera);
+            draw_settings(&background, buttons_settings, camera, &game_manager.settings, &buttons[BUTTON_PLAY], definitions, &game_manager);
+            break;
+        case PLAYING_PREPARE:
+            draw_prepare(&camera, &background, &buttons[BUTTON_PLAY], &game_manager);
+            if(!game_manager.game_loaded)
+            {
+                load_game_settings(&game_manager, defs);
+                brick_list.list = (Brick**)calloc(brick_list.cols*brick_list.rows, sizeof(Brick*));
+            }
+            break;
+        case PLAYING:
+            get_input(&game_manager, &camera, &background);
+            if(!game_manager.bricks){
+                init_bricks(&brick_list, &asset_manager);
+                game_manager.bricks = true;
+            }
+            drawBricks(&brick_list,&background,&camera);
             break;
         default:
             

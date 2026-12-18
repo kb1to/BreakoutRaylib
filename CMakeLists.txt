@@ -9,7 +9,6 @@ find_package(raylib QUIET)
 if (NOT raylib_FOUND)
     include(FetchContent)
 
-    # Use extraction time for file timestamps (avoids a warning on CMake 3.24+)
     if (POLICY CMP0135)
         cmake_policy(SET CMP0135 NEW)
     endif()
@@ -30,6 +29,11 @@ add_executable(${PROJECT_NAME}
     src/background.c
     src/menu.c 
     src/button.c
+    src/settings.c
+    src/ball.c
+    src/paddle.c
+    src/bricks.c
+    src/playing.c
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)

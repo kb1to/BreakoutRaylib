@@ -1,19 +1,53 @@
 #include "game_manager.h"
+#include <raylib.h>
 
-void init_settings_change(GameManager gm){
-    if(gm.window_active){
-        CloseWindow();
-        gm.window_active = false;
-    }
-    
-    if(gm.settings.window.vsync){
-        SetConfigFlags(FLAG_VSYNC_HINT);
-    }
-    if(gm.settings.window.full_screen){
-        SetConfigFlags(FLAG_FULLSCREEN_MODE);
+void apply_settings_change(Settings* settings) {
+    if (!IsWindowReady()) {
+        
+        if (settings->window.vsync) {
+            SetConfigFlags(FLAG_VSYNC_HINT);
+        }
+        if (settings->window.full_screen) {
+            SetConfigFlags(FLAG_FULLSCREEN_MODE);
+        }
+
+        InitWindow(settings->window.width, settings->window.height, NAME);
+        SetWindowPosition(100, 100);
+        return;
     }
 
-    InitWindow(gm.settings.window.width,gm.settings.window.height, NAME);
-    SetWindowPosition(100, 100);
+    if (settings->window.vsync) 
+    {
+        SetWindowState(FLAG_VSYNC_HINT);
+    } 
+    else {
+        ClearWindowState(FLAG_VSYNC_HINT);
+    }
 
+    if (settings->window.full_screen) 
+    {
+        if (!IsWindowFullscreen()) {
+            ToggleFullscreen();
+        }
+    } 
+    else {
+        if (IsWindowFullscreen()) {
+            ToggleFullscreen();
+        }
+        if (GetScreenWidth() != settings->window.width ||
+            GetScreenHeight() != settings->window.height) {
+            SetWindowSize(settings->window.width, settings->window.height);
+        }
+    }
+    SetTargetFPS(60);
+
+}
+
+
+void load_game_settings(GameManager*gm, Setting_Definition* defs){
+    if(!gm->game_loaded){
+        FILE* file = fopen(BRICKS_FILE, "r");
+        update_settings_from_file(file,defs);
+        gm->game_loaded = true;
+    }
 }

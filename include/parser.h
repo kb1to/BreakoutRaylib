@@ -9,6 +9,8 @@
 
 #define BUFFER 256
 #define SETTINGS_FILE "./settings.ini"
+#define BRICKS_FILE "./blocks.ini"
+
 
 typedef enum{
     SETTING_INT,
@@ -48,4 +50,5 @@ void remove_newline(char*row);
 
 bool parse(char**key, char**value, char*row);
 
-void update_settings_from_file(Settings settings, Setting_Definition definitions[7]);
+void update_settings_from_file(FILE*input_file, Setting_Definition* definitions);
+
