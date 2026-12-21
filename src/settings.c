@@ -2,7 +2,7 @@
 #include "background.h"
 #include "game_manager.h"
 #include "parser.h"
-
+#include "raylib.h"
 void generate_text_button(Button* button, Settings* settings, int iterator) {
     switch (iterator) {
         case 0:
@@ -63,7 +63,7 @@ void generate_settings_file(Settings* settings){
     fprintf(file, "paddlespeed = %d\n", settings->game.paddle_speed);
 
     fclose(file);
-    FileRename(new_path, SETTINGS_FILE);
+    rename(new_path, SETTINGS_FILE);
 }
 
 void check_click_settings(Button* button, Camera2D camera, int iterator, Settings* settings) {

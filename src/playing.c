@@ -1,7 +1,10 @@
 #include "playing.h"
+#include "ball.h"
+#include "bricks.h"
+#include "paddle.h"
 #include <math.h>
 
-void draw_playing(Camera2D* camera, Background*background, Ball*ball, Paddle*paddle){
+void draw_playing(Camera2D* camera, Background*background, Ball_List *bl, Paddle*paddle, BricksList*list, int count){
     BeginDrawing();
 
     ClearBackground(RAYWHITE);
@@ -10,10 +13,14 @@ void draw_playing(Camera2D* camera, Background*background, Ball*ball, Paddle*pad
 
     drawBackground(background);
 
-    drawBall(ball);
+    drawBricks(list, background, camera);  
+
+    for(int i = 0; i < bl->count; ++i){
+        drawBall(bl->list[i]);
+    }
 
     drawPaddle(paddle);
-    
+
     EndMode2D();
 
     EndDrawing();
@@ -81,7 +88,5 @@ void get_input(GameManager*gm, Camera2D* camera, Background*bg){
             gm->game_playing = true;
         }
     }
-
-
-
 }
+

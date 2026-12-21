@@ -1,12 +1,14 @@
 #include "asset_manager.h"
 #include "bricks.h"
 #include "game_manager.h"
+#include "paddle.h"
 #include "parser.h"
 #include "background.h"
 #include "raylib.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "button.h"
 #include "menu.h"
@@ -15,81 +17,32 @@
 #include "ball.h"
 #include "playing.h"
 
-void init_bricks(BricksList* list, AssetManager* am) {
 
-    int gap = 5;
-
-    int width = (GAME_WIDTH - 40 - gap * (list->cols - 1))
-                / list->cols;
-
-    int availableHeight = GAME_HEIGHT / 2 - list->top_space;
-
-    int height = (availableHeight - gap * (list->rows - 1))
-                 / list->rows;
-
-    Rectangle src = {
-        0, 0,
-        am->brick_green.width,
-        am->brick_green.height
-    };
-
-    for(int row = 0; row < list->rows; ++row) {
-
-        for(int col = 0; col < list->cols; ++col) {
-
-            Brick* brick = (Brick*)calloc(1, sizeof(Brick));
-
-            brick->color = row % 4;
-
-            switch(brick->color) {
-
-                case GREEN_b:
-                    brick->texture = &am->brick_green;
-                    brick->texture_crack = &am->brick_green_crack;
-                    break;
-
-                case YELLOW_b:
-                    brick->texture = &am->brick_yellow;
-                    brick->texture_crack = &am->brick_yellow_crack;
-                    break;
-
-                case ORANGE_b:
-                    brick->texture = &am->brick_orange;
-                    brick->texture_crack = &am->brick_orange_crack;
-                    break;
-
-                case RED_b:
-                    brick->texture = &am->brick_red;
-                    brick->texture_crack = &am->brick_red_crack;
-                    break;
-            }
-
-            brick->src = src;
-
-            brick->dst = (Rectangle){
-                20 + (col * (width + gap)),
-                (list->top_space) + (row * (height + gap)),
-                width,
-                height
-            };
-
-            list->list[col + row * list->cols] = brick;
-            list->count++;
+void process_input(Paddle* paddle, float DT){
+    if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) {
+        if(paddle->d_rect.x <= 0){
+            paddle->d_rect.x = 0;
+        }
+        else {
+            paddle->d_rect.x -= DT*paddle->paddle_speed*200;
+        }
+        
+    }
+    if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) {
+        if(paddle->d_rect.x + paddle->d_rect.width >= GAME_WIDTH){
+            paddle->d_rect.x = GAME_WIDTH - paddle->d_rect.width;
+        }
+        else {
+            paddle->d_rect.x += DT*paddle->paddle_speed*200;
         }
     }
+
 }
 
-void drawBricks(BricksList*list, Background*bg, Camera2D*camera){
-    BeginDrawing();
-    ClearBackground(RAYWHITE);
-    BeginMode2D(*camera);
-    drawBackground(bg);
-    for(size_t i = 0; i < list->count; ++i)
-    {
-        DrawTexturePro(*list->list[i]->texture, list->list[i]->src, list->list[i]->dst, (Vector2){0,0}, 0, RAYWHITE);
+void ball_impact(Ball_List* bl, BricksList* brl, Paddle*p){
+    for(int i = 0; i < bl->count; ++i){
+        
     }
-    EndMode2D();
-    EndDrawing();
 }
 
 int main(void){
@@ -265,11 +218,25 @@ Button buttons[BUTTON_COUNT] = {
     game_manager.state = MENU;
     bool running = true;
 
+    init_paddle(&paddle, &asset_manager, &game_manager.settings);
+    Ball_List balls = {0};
+    balls.list = (Ball**)calloc(5,sizeof(Ball*));
+    balls.count = game_manager.settings.game.ball_count;
+    for(int i = 0; i < balls.count; ++i){
+        Ball* ball = (Ball*)calloc(1, sizeof(Ball));
+        init_ball(ball, &asset_manager, &game_manager.settings, &paddle);
+        ball->d_rect.x += i * 40;
+        balls.list[i] = ball;
+    }
+
     while(!WindowShouldClose() && running){
         float scale_x = (float)GetScreenWidth() / GAME_WIDTH;
         float scale_y = (float)GetScreenHeight() / GAME_HEIGHT;
 
         float scale = fminf(scale_x, scale_y);
+
+        float DeltaTime = GetFrameTime();
+
 
         Camera2D camera = {0};
 
@@ -307,7 +274,8 @@ Button buttons[BUTTON_COUNT] = {
                 init_bricks(&brick_list, &asset_manager);
                 game_manager.bricks = true;
             }
-            drawBricks(&brick_list,&background,&camera);
+            process_input(&paddle, DeltaTime);
+            draw_playing(&camera, &background, &balls, &paddle, &brick_list, game_manager.settings.game.ball_count);
             break;
         default:
             

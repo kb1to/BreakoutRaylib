@@ -18,6 +18,7 @@ typedef struct{
     Rectangle src;
     Rectangle dst;
     bool cracked;
+    bool done;
 }Brick;
 
 typedef struct{
@@ -27,3 +28,8 @@ typedef struct{
     int cols;
     int top_space;
 }BricksList;
+
+
+void init_bricks(BricksList* list, AssetManager* am);
+
+void drawBricks(BricksList*list, Background*bg, Camera2D*camera);

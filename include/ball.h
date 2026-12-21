@@ -8,6 +8,10 @@ typedef struct{
     float ball_speed;
 }Ball;
 
+typedef struct{
+    Ball**list;
+    int count;
+}Ball_List;
 
 
 

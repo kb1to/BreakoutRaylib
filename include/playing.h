@@ -1,6 +1,6 @@
 #pragma once
 #include "ball.h"
-void draw_playing(Camera2D* camera, Background*background, Ball*ball, Paddle*paddle);
+void draw_playing(Camera2D* camera, Background*background, Ball_List *bl, Paddle*paddle, BricksList*list,int count);
 
 void check_click_prepare(Button*button, Camera2D*camera, GameManager*gm);
 
