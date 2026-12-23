@@ -126,6 +126,7 @@ void check_paddle_collision(Ball_List* list, Paddle* paddle){
                         ball->d_rect.x += pad.x*offset;
                         ball->d_rect.y += pad.y*offset;
                         ball->velocity = Vector2Reflect(ball->velocity, ball->rotation);
+                        ball->velocity = clamp_to_min(ball->velocity, 0.35f);
                     }
             }
       
