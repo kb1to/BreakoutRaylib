@@ -271,7 +271,7 @@ int main(void){
                 }
                 float sub_dt = clamped_dt / (float)steps;
                 get_input(&game_manager, &camera, &background);
-                 for (int s = 0; s < steps; ++s) {
+                for(int s = 0; s < steps; ++s){
                     process_input(&paddle, sub_dt);
                     ball_gravity(&balls, sub_dt);
                     check_paddle_collision(&balls, &paddle);
