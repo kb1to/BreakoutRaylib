@@ -30,7 +30,7 @@ sudo pacman -S --needed alsa-lib libx11 libxrandr libxi mesa libxcursor libxiner
 
 ### 2. Preklad a spustenie (CMake)
 ```bash
-git clone [https://github.com/kb1to/BreakoutRaylib](https://github.com/kb1to/BreakoutRaylib)
+git clone https://github.com/kb1to/BreakoutRaylib
 cd BreakoutRaylib
 cmake -B build
 cmake --build build
