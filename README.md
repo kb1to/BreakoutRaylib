@@ -10,7 +10,7 @@ UPR projekt
 - udržať (aspoň jednu) loptičku
 - pomocou loptičiek rozbiť všetky tehly
 
-## INŠTALÁCIA
+## INŠTALÁCIA
 Testované iba na Linux zariadeniach
 
 1. Nainštalovať systémové závislosti
@@ -30,8 +30,13 @@ sudo pacman -S --needed alsa-lib libx11 libxrandr libxi mesa libxcursor libxiner
 2. Preklad s CMake
 
 ```bash
-git clone https://github.com/kb1to/BreakoutRaylib #Voliteľné 
+git clone https://github.com/kb1to/BreakoutRaylib 
 cd BreakoutRaylib
 cmake -B build
 cmake --build build
 ```
+
+## Poznámky k hre
+- Odporúčane nastavenia su predom nastavené (dokiaľ ich použivateľ nezmení)
+- Rýchlosti 1 až 3 pri paddle a loptičkách sú DEBUG rýchlosti (Na hru je ideálna rýchlosť 2)
+
