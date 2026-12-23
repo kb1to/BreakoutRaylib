@@ -137,7 +137,7 @@ void draw_end(Camera2D* cam, Background*bg, GameManager*gm){
     char act_score[64]="";
     char high_score[64]="";
     sprintf(act_score, "score: %d", gm->actual_score);
-    sprintf(high_score, "best score: %d", gm->high_score);
+    sprintf(high_score, "  best score: %d", gm->high_score);
     BeginDrawing();
     ClearBackground(RAYWHITE);
     BeginMode2D(*cam);
