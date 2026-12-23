@@ -24,7 +24,7 @@ typedef struct {
     int balls;
     int actual_score;
     int high_score;
-    int bricks_cracked;
+    int bricks_done;
 }GameManager;
 
 

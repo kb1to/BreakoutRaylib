@@ -247,16 +247,20 @@ int main(void){
                     init_bricks(&brick_list, &asset_manager);
                     game_manager.bricks = true;
                 }
-                if(!get_active_balls(&balls, &game_manager.balls) || game_manager.bricks_cracked == brick_list.count){
+                if(!get_active_balls(&balls, &game_manager.balls) || game_manager.bricks_done == brick_list.count){
+                    game_manager.game_playing = false;
                     draw_end(&camera, &background,&game_manager);
                     WaitTime(5);
                     draw_end(&camera, &background,&game_manager);
                     if(game_manager.actual_score > game_manager.high_score){
                         game_manager.high_score = game_manager.actual_score;
                     }
+                
                     game_manager.actual_score = 0;
                     rewrite_score_file(&game_manager);
                     game_manager.state = MENU;
+                    game_manager.balls = 0;
+                    game_manager.bricks_done = 0;
                     for(int i = 0; i < brick_list.count; ++i){
                             brick_list.list[i]->done = false;
                             brick_list.list[i]->cracked = false;

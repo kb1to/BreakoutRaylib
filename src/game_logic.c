@@ -169,12 +169,12 @@ void check_brick_collision(BricksList* bricks, Ball_List* balls, GameManager*gm)
                         brick_a->done = true;
                         brick_a->cracked = false;
                         gm->actual_score += 5;
+                        gm->bricks_done += 1;
                     }
                     else
                     {
                         brick_a->cracked = true;
                         gm->actual_score += 10;
-                        gm->bricks_cracked += 1;
                     }
                     const float offset = 1.0f;
                     ball_a->rotation = norm;
