@@ -263,11 +263,20 @@ int main(void){
                     }
                     continue;
                 }
+                float clamped_dt = fminf(DeltaTime,0.05f);
+                int steps = (int)ceilf(clamped_dt/0.004f);
+                if (steps < 1) 
+                {
+                    steps = 1;
+                }
+                float sub_dt = clamped_dt / (float)steps;
                 get_input(&game_manager, &camera, &background);
-                check_paddle_collision(&balls, &paddle);
-                check_brick_collision(&brick_list, &balls, &game_manager);
-                ball_gravity(&balls, DeltaTime);
-                process_input(&paddle, DeltaTime);
+                 for (int s = 0; s < steps; ++s) {
+                    process_input(&paddle, sub_dt);
+                    ball_gravity(&balls, sub_dt);
+                    check_paddle_collision(&balls, &paddle);
+                    check_brick_collision(&brick_list, &balls, &game_manager);
+                }
                 draw_playing(&camera, &background, &balls, &paddle, &brick_list,&game_manager);
                 break;
             default:
