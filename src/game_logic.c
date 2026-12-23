@@ -143,7 +143,7 @@ void draw_end(Camera2D* cam, Background*bg, GameManager*gm){
     BeginMode2D(*cam);
     drawBackground(bg);
     DrawText("GAME OVER!", (GAME_WIDTH/2)-40, (GAME_HEIGHT/2)-40, 28, WHITE);
-    DrawText(act_score, (GAME_WIDTH/2)-120, (GAME_HEIGHT/2)+20, 28, WHITE);
+    DrawText(act_score, (GAME_WIDTH/2)-160, (GAME_HEIGHT/2)+20, 28, WHITE);
     DrawText(high_score, (GAME_WIDTH/2)+20, (GAME_HEIGHT/2)+20, 28, WHITE);
     EndMode2D();
     EndDrawing();
