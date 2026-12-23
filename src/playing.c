@@ -1,10 +1,15 @@
 #include "playing.h"
+#include "background.h"
 #include "ball.h"
 #include "bricks.h"
+#include "game_manager.h"
 #include "paddle.h"
 #include <math.h>
+#include <raylib.h>
+#include <stdio.h>
+#include "settings.h"
 
-void draw_playing(Camera2D* camera, Background*background, Ball_List *bl, Paddle*paddle, BricksList*list, int count){
+void draw_playing(Camera2D* camera, Background*background, Ball_List *bl, Paddle*paddle, BricksList*list, GameManager*gm){
     BeginDrawing();
 
     ClearBackground(RAYWHITE);
@@ -21,6 +26,12 @@ void draw_playing(Camera2D* camera, Background*background, Ball_List *bl, Paddle
 
     drawPaddle(paddle);
 
+    char actual_score[36]="";
+    char high_score[36]="";
+    sprintf(actual_score, "score: %d", gm->actual_score);
+    sprintf(high_score, "highest score: %d", gm->high_score);
+    DrawText(actual_score, 30, 25, 18, WHITE);
+    DrawText(high_score, GAME_WIDTH-200, 25, 18, WHITE);
     EndMode2D();
 
     EndDrawing();
@@ -34,13 +45,14 @@ void check_click_prepare(Button*button, Camera2D*camera, GameManager*gm){
 
 void draw_prepare(Camera2D* camera, Background*background, Button* button, GameManager* gm){
     Button ready = *button;
-    ready.destination.x += 135;
+    ready.destination.x += 180;
     ready.hovered = false;
+    ready.destination.y -= 130;
 
 
     Button back = *button;
-    back.destination.x += 135;
-    back.destination.y += 235;
+    back.destination.x += 180;
+    back.destination.y += 135;
     back.hovered = false;
     
 

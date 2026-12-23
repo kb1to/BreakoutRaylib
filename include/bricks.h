@@ -1,5 +1,6 @@
 #pragma  once
 #include "settings.h"
+#include "asset_manager.h"
 #include <raylib.h>
 
 typedef enum{

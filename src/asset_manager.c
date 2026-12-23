@@ -1,15 +1,18 @@
 #include "asset_manager.h"
+#include <stdio.h>
 
-void init_assets(Asset_Definiton assets[12]){
-        for(int asset = 0; asset < 12; ++asset){
+#define BUFFER 128
+
+void init_assets(Asset_Definiton assets[13]){
+        for(int asset = 0; asset < 13; ++asset){
             char path[BUFFER]="";
             snprintf(path,BUFFER,"%s%s%s",MEDIA_FOLDER, assets[asset].name, FONT);
             *assets[asset].target = LoadTexture(path);
         }
 }
 
-void unload_assets(Asset_Definiton assets[12]){
-    for(int asset = 0; asset < 12; ++asset){
+void unload_assets(Asset_Definiton assets[13]){
+    for(int asset = 0; asset < 13; ++asset){
         UnloadTexture(*assets[asset].target);
     }
 }

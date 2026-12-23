@@ -9,41 +9,14 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "button.h"
 #include "menu.h"
 #include "settings.h"
 #include <math.h>
 #include "ball.h"
 #include "playing.h"
+#include "game_logic.h"
 
-
-void process_input(Paddle* paddle, float DT){
-    if (IsKeyDown(KEY_LEFT) || IsKeyDown(KEY_A)) {
-        if(paddle->d_rect.x <= 0){
-            paddle->d_rect.x = 0;
-        }
-        else {
-            paddle->d_rect.x -= DT*paddle->paddle_speed*200;
-        }
-        
-    }
-    if (IsKeyDown(KEY_RIGHT) || IsKeyDown(KEY_D)) {
-        if(paddle->d_rect.x + paddle->d_rect.width >= GAME_WIDTH){
-            paddle->d_rect.x = GAME_WIDTH - paddle->d_rect.width;
-        }
-        else {
-            paddle->d_rect.x += DT*paddle->paddle_speed*200;
-        }
-    }
-
-}
-
-void ball_impact(Ball_List* bl, BricksList* brl, Paddle*p){
-    for(int i = 0; i < bl->count; ++i){
-        
-    }
-}
 
 int main(void){
 
@@ -67,7 +40,7 @@ int main(void){
         {"paddlespeed", SETTING_INT, &game_manager.settings.game.paddle_speed}
     };
 
-    Asset_Definiton assets[12] = {
+    Asset_Definiton assets[13] = {
         {"ball", &asset_manager.ball},
         {"bg", &asset_manager.background},
         {"paddle", &asset_manager.paddle},
@@ -80,6 +53,7 @@ int main(void){
         {"yellow_crack",&asset_manager.brick_yellow_crack},
         {"red_crack", &asset_manager.brick_red_crack},
         {"Button",&asset_manager.button_sprite},
+        {"title", &asset_manager.title},
     };
 
 
@@ -96,57 +70,54 @@ int main(void){
     Background background = {0};
     init_background(&background, &asset_manager.background);
 
-    const float centerX = (GAME_WIDTH - destWidth) / 2.0f;
-    const float menuStartY = (GAME_HEIGHT - (destHeight * 2 + 40.0f)) / 2.0f;
+    const float centerX = (GAME_WIDTH/2.0f) - destWidth + 70.0f;
+    const float menuStartY = (GAME_HEIGHT/2.0f) - 25.0f;
 
     const float emptyWidth = 427;
     const float emptyHeight = 190;
 
-    init_paddle(&paddle,&asset_manager,&game_manager.settings);
-    init_ball(&ball, &asset_manager, &game_manager.settings, &paddle);
+   
 
+    Button buttons[BUTTON_COUNT] = {
+        {
+            BUTTON_BACK,
+            &asset_manager.button_sprite,
+            {197, 1190, srcWidth, srcHeight},
+            {401, 1190, srcWidth, srcHeight},
+            {40, 40, destWidth / 2, destHeight / 2},
+            false,
+            ""
+        },
+        {
+            BUTTON_PLAY,
+            &asset_manager.button_sprite,
+            {197, 972, srcWidth, srcHeight},
+            {401, 972, srcWidth, srcHeight},
+            {centerX - 80.0f, menuStartY, destWidth, destHeight},
+            false,
+            ""
+        },
+        {
+            BUTTON_SETTINGS,
+            &asset_manager.button_sprite,
+            {3093, 319, srcWidth, srcHeight},
+            {3297, 319, srcWidth, srcHeight},
+            {centerX + destWidth + 40.0f, menuStartY, destWidth, destHeight},
+            false,
 
-
-Button buttons[BUTTON_COUNT] = {
-    {
-        BUTTON_BACK,
-        &asset_manager.button_sprite,
-        {197, 1190, srcWidth, srcHeight},
-        {401, 1190, srcWidth, srcHeight},
-        {40, 40, destWidth / 2, destHeight / 2},
-        false,
-        ""
-    },
-    {
-        BUTTON_PLAY,
-        &asset_manager.button_sprite,
-        {197, 972, srcWidth, srcHeight},
-        {401, 972, srcWidth, srcHeight},
-        {centerX - 40.0f, menuStartY + 40.0f, destWidth, destHeight},
-        false,
-        ""
-    },
-    {
-        BUTTON_SETTINGS,
-        &asset_manager.button_sprite,
-        {3093, 319, srcWidth, srcHeight},
-        {3297, 319, srcWidth, srcHeight},
-        {centerX + destWidth + 40.0f, menuStartY + 40.0f, destWidth, destHeight},
-        false,
-        
-        ""
-    },
-    {
-        BUTTON_EMPTY,
-        &asset_manager.button_sprite,
-        {   172, 433, emptyWidth, emptyHeight},
-        {629, 433, emptyWidth, emptyHeight},
-        {centerX, menuStartY , emptyWidth, emptyHeight},
-        false,
-        ""
-    }
+            ""
+        },
+        {
+            BUTTON_EMPTY,
+            &asset_manager.button_sprite,
+            {   172, 433, emptyWidth, emptyHeight},
+            {629, 433, emptyWidth, emptyHeight},
+            {centerX, menuStartY , emptyWidth, emptyHeight},
+            false,
+            ""
+        }
     };
-    
+
     Button buttons_settings[6] = {
         {
             BUTTON_EMPTY,
@@ -157,7 +128,7 @@ Button buttons[BUTTON_COUNT] = {
             false,
             ""
         },
-         {
+        {
             BUTTON_EMPTY,
             &asset_manager.button_sprite,
             {   172, 433, emptyWidth, emptyHeight},
@@ -166,7 +137,7 @@ Button buttons[BUTTON_COUNT] = {
             false,
             ""
         },
-         {
+        {
             BUTTON_EMPTY,
             &asset_manager.button_sprite,
             {   172, 433, emptyWidth, emptyHeight},
@@ -175,7 +146,7 @@ Button buttons[BUTTON_COUNT] = {
             false,
             ""
         },
-         {
+        {
             BUTTON_EMPTY,
             &asset_manager.button_sprite,
             {   172, 433, emptyWidth, emptyHeight},
@@ -184,7 +155,7 @@ Button buttons[BUTTON_COUNT] = {
             false,
             ""
         },
-         {
+        {
             BUTTON_EMPTY,
             &asset_manager.button_sprite,
             {   172, 433, emptyWidth, emptyHeight},
@@ -193,7 +164,7 @@ Button buttons[BUTTON_COUNT] = {
             false,
             ""
         },
-         {
+        {
             BUTTON_EMPTY,
             &asset_manager.button_sprite,
             {   172, 433, emptyWidth, emptyHeight},
@@ -219,15 +190,10 @@ Button buttons[BUTTON_COUNT] = {
     bool running = true;
 
     init_paddle(&paddle, &asset_manager, &game_manager.settings);
+
     Ball_List balls = {0};
-    balls.list = (Ball**)calloc(5,sizeof(Ball*));
-    balls.count = game_manager.settings.game.ball_count;
-    for(int i = 0; i < balls.count; ++i){
-        Ball* ball = (Ball*)calloc(1, sizeof(Ball));
-        init_ball(ball, &asset_manager, &game_manager.settings, &paddle);
-        ball->d_rect.x += i * 40;
-        balls.list[i] = ball;
-    }
+    
+    load_score_from_file(&game_manager);
 
     while(!WindowShouldClose() && running){
         float scale_x = (float)GetScreenWidth() / GAME_WIDTH;
@@ -248,47 +214,72 @@ Button buttons[BUTTON_COUNT] = {
         camera.target = (Vector2){0, 0};
         camera.zoom = scale;
 
+        
+
         switch (game_manager.state)
         {
-        case MENU:
-            menu_check_click(buttons, &game_manager, camera);
-            draw_menu(&background, &camera, buttons);
+            case MENU:
+                menu_check_click(buttons, &game_manager, camera);
+                draw_menu(&background, &camera, buttons, &asset_manager);
             break;
-        case END:
-            running = false;
-            break;
-        case SETTINGS:
-            draw_settings(&background, buttons_settings, camera, &game_manager.settings, &buttons[BUTTON_PLAY], definitions, &game_manager);
-            break;
-        case PLAYING_PREPARE:
-            draw_prepare(&camera, &background, &buttons[BUTTON_PLAY], &game_manager);
-            if(!game_manager.game_loaded)
-            {
-                load_game_settings(&game_manager, defs);
-                brick_list.list = (Brick**)calloc(brick_list.cols*brick_list.rows, sizeof(Brick*));
-            }
-            break;
-        case PLAYING:
-            get_input(&game_manager, &camera, &background);
-            if(!game_manager.bricks){
-                init_bricks(&brick_list, &asset_manager);
-                game_manager.bricks = true;
-            }
-            process_input(&paddle, DeltaTime);
-            draw_playing(&camera, &background, &balls, &paddle, &brick_list, game_manager.settings.game.ball_count);
-            break;
-        default:
-            
+            case END:
+                running = false;
+                break;
+            case SETTINGS:
+                draw_settings(&background, buttons_settings, camera, &game_manager.settings, &buttons[BUTTON_PLAY], definitions, &game_manager);
+                break;
+            case PLAYING_PREPARE:
+                if(!game_manager.balls){
+                    init_paddle(&paddle,&asset_manager,&game_manager.settings);
+                    init_ball(&ball, &asset_manager, &game_manager.settings, &paddle);
+                    init_ball_list(&balls, &asset_manager, &game_manager, &paddle);
+                    draw_end(&camera, &background, &game_manager);
+                }
+                draw_prepare(&camera, &background, &buttons[BUTTON_PLAY], &game_manager);
+                if(!game_manager.game_loaded)
+                {
+                    load_game_settings(&game_manager, defs);
+                    brick_list.list = (Brick**)calloc(brick_list.cols*brick_list.rows, sizeof(Brick*));
+                }
+                break;
+            case PLAYING:
+                if(!game_manager.bricks){
+                    init_bricks(&brick_list, &asset_manager);
+                    game_manager.bricks = true;
+                }
+                if(!get_active_balls(&balls, &game_manager.balls) || game_manager.bricks_cracked == brick_list.count){
+                    draw_end(&camera, &background,&game_manager);
+                    WaitTime(5);
+                    draw_end(&camera, &background,&game_manager);
+                    if(game_manager.actual_score > game_manager.high_score){
+                        game_manager.high_score = game_manager.actual_score;
+                    }
+                    game_manager.actual_score = 0;
+                    rewrite_score_file(&game_manager);
+                    game_manager.state = MENU;
+                    for(int i = 0; i < brick_list.count; ++i){
+                            brick_list.list[i]->done = false;
+                            brick_list.list[i]->cracked = false;
+                    }
+                    continue;
+                }
+                get_input(&game_manager, &camera, &background);
+                check_paddle_collision(&balls, &paddle);
+                check_brick_collision(&brick_list, &balls, &game_manager);
+                ball_gravity(&balls, DeltaTime);
+                process_input(&paddle, DeltaTime);
+                draw_playing(&camera, &background, &balls, &paddle, &brick_list,&game_manager);
+                break;
+            default:
+
             break;
         }
 
 
-        
+
     }
     unload_assets(assets);
     CloseWindow();
-    
-    
 
     return 0;
 }

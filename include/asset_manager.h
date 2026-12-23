@@ -1,6 +1,5 @@
 #pragma once
 #include "raylib.h"
-#include "game_manager.h"
 
 #define FONT ".png"
 #define MEDIA_FOLDER "media/"
@@ -23,8 +22,9 @@ typedef struct {
     Texture2D brick_red_crack;
     Texture2D brick_yellow_crack;
     Texture2D button_sprite;
+    Texture2D title;
 }AssetManager;
 
-void init_assets(Asset_Definiton assets[12]);
+void init_assets(Asset_Definiton assets[13]);
 
-void unload_assets(Asset_Definiton assets[12]);
+void unload_assets(Asset_Definiton assets[13]);

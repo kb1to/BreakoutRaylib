@@ -1,8 +1,8 @@
 #pragma once
-#include "asset_manager.h"
+#include "raylib.h"
 
-#define GAME_WIDTH  1920.0
-#define GAME_HEIGHT 1080.0
+#define GAME_WIDTH  1024.0f 
+#define GAME_HEIGHT 768.0f
 
 typedef struct 
 {

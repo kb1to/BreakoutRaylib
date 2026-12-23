@@ -1,5 +1,6 @@
 #include "settings.h"
 #include "background.h"
+#include "button.h"
 #include "game_manager.h"
 #include "parser.h"
 #include "raylib.h"
@@ -70,12 +71,12 @@ void check_click_settings(Button* button, Camera2D camera, int iterator, Setting
     if (check_hover(button, camera) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         switch (iterator) {
             case 0: 
-                if (settings->window.width == 1280 && settings->window.height == 720) {
+                if (settings->window.width == 720 && settings->window.height ==  960) {
                     settings->window.width = GAME_WIDTH;
-                    settings->window.height = 1080;
+                    settings->window.height = GAME_HEIGHT;
                 } else {
-                    settings->window.width = 1280;
-                    settings->window.height = 720;
+                    settings->window.width = 720;
+                    settings->window.height = 960;
                 }
                 break;
 
@@ -104,7 +105,7 @@ void check_click_settings(Button* button, Camera2D camera, int iterator, Setting
                 break;
 
             case 4: 
-                if (settings->game.ball_speed < 10) {
+                if (settings->game.ball_speed < 3) {
                     settings->game.ball_speed += 1;
                 } else {
                     settings->game.ball_speed = 1;
@@ -112,7 +113,7 @@ void check_click_settings(Button* button, Camera2D camera, int iterator, Setting
                 break;
 
             case 5: 
-                if (settings->game.paddle_speed < 10) {
+                if (settings->game.paddle_speed < 3) {
                     settings->game.paddle_speed += 1;
                 } else {
                     settings->game.paddle_speed = 1;
@@ -127,7 +128,15 @@ void check_click_settings(Button* button, Camera2D camera, int iterator, Setting
 void check_done(Button*button, Camera2D camera, Settings* settings, Setting_Definition*definitions, GameManager*gm){
     if (check_hover(button, camera) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         generate_settings_file(settings);
+        if (gm->settings.setting_file) {
+            fclose(gm->settings.setting_file);
+        }
+    gm->settings.setting_file = fopen(SETTINGS_FILE, "r");
+    if (gm->settings.setting_file) {
         update_settings_from_file(gm->settings.setting_file, definitions);
+        fclose(gm->settings.setting_file);
+        gm->settings.setting_file = NULL;
+        }
         apply_settings_change(settings);
     }
 }
@@ -142,66 +151,63 @@ void check_back(Button*button, Camera2D camera, GameManager*gm){
 
 void draw_settings(Background* bg, Button buttons[6], Camera2D camera, Settings* settings,
                    Button* button, Setting_Definition* definitions, GameManager* gm) {
-    float colGap = 40.0f;
-    float rowGap = 20.0f;
-    float btnW = buttons[0].destination.width;
-    float btnH = buttons[0].destination.height;
+   float collum_gap = 20.0f;
+   float row_gap = 35.0f;
+   float height = buttons[0].destination.height*0.7;
+   float width =  buttons[0].destination.width*0.7;
+   float start_x = (GAME_WIDTH / 2) - ((width+collum_gap));
+   float start_y = (GAME_HEIGHT / 2) - ((height+row_gap));
+   float unit_height = row_gap + height;
 
-    float startX = (GAME_WIDTH - (btnW * 2 + colGap)) / 2.0f;
-    float startY = (GAME_HEIGHT - (btnH * 3 + rowGap * 2)) / 2.0f;
-    int rows = 3;
+   Button arrow_template = *button;
+   arrow_template.destination.height = height/4;
+   arrow_template.destination.width = width/8;
+  
+   
 
-    BeginDrawing();
-    ClearBackground(RAYWHITE);
-    BeginMode2D(camera);
-    drawBackground(bg);
+   BeginDrawing();
+   ClearBackground(RAYWHITE);
+   BeginMode2D(camera);
+   drawBackground(bg);
+   
 
-    for (int i = 0; i < 6; i++) {
-        int col = i / rows;
-        int row = i % rows;
+   for(int button = 0; button < 6; ++button){
+        Button bt = buttons[button];
+        bt.destination.height = height;
+        bt.destination.width = width;
+        bt.destination.x = start_x;
+        if(button < 3){
+            bt.destination.y = start_y + button*unit_height;
+        }
+        else if(button >= 3){
+            bt.destination.x = (GAME_WIDTH / 2) + collum_gap*2;
+            bt.destination.y = start_y + (button - 3)*unit_height;
+        }
+        check_click_settings(&bt, camera, button, settings);
+        generate_text_button(&bt, settings, button);
+        drawButton(bt);
+        DrawText(bt.text, bt.destination.x + 20, bt.destination.y + (bt.destination.height / 4) + 10, 18, WHITE);
+        arrow_template.destination.x = bt.destination.x +  (bt.destination.width/ 4 * 3);
+        arrow_template.destination.y = bt.destination.y + (bt.destination.height / 4);
+        drawButton(arrow_template);
+   }
 
-        buttons[i].destination.x = startX + col * (btnW + colGap);
-        buttons[i].destination.y = startY + row * (btnH + rowGap);
+   Button save = arrow_template;
+   save.destination.x = start_x + width/8 + 20;
+   save.destination.y = 95;
 
-        Button arrow = *button;
-        arrow.destination.x = buttons[i].destination.x + (btnW * 0.75f);
-        arrow.destination.y = buttons[i].destination.y + (btnH * 0.25f);
-        arrow.destination.width /= 4.0f;
-        arrow.destination.height /= 4.0f;
+   Button back = arrow_template;
+   back.destination.x = (GAME_WIDTH / 2.0f) + (collum_gap*2.0f) + (width) - (width/8.0f);
+   back.destination.y = 95;
 
-        check_hover(&buttons[i], camera);
-        check_click_settings(&buttons[i], camera, i, settings);
-        generate_text_button(&buttons[i], settings, i);
-        drawButton(buttons[i]);
-        DrawText(buttons[i].text,
-                 buttons[i].destination.x + (btnW / 4.0f),
-                 buttons[i].destination.y + (btnH / 4.0f),
-                 26, WHITE);
-        drawButton(arrow);
-    }
+   check_done(&save, camera, settings, definitions, gm);
+   check_back(&back, camera, gm);
 
-    Button done = *button;
-    done.destination.width /= 4.0f;
-    done.destination.height /= 4.0f;
-    done.destination.x = startX + 85;
-    done.destination.y = startY - done.destination.height - 20.0f;
+   DrawText("Save: ", start_x, 100.0f, 18.0f, WHITE);
+   drawButton(save);
+   DrawText("Back: ", (GAME_WIDTH / 2.0f) + (collum_gap*2.0f) + (width) -  (width/8.0f) -55.0f, 100.0f, 18.0f, WHITE);
+   drawButton(back);
 
-
-
-    check_done(&done, camera, settings, definitions, gm);
-    DrawText("Save: ", startX, startY - done.destination.height - 20.0f, 28,WHITE);
-    drawButton(done);
-
-    Button back = *button;
-    back.destination.width /= 4.0f;
-    back.destination.height /= 4.0f;
-    back.destination.x = GAME_WIDTH - 600;
-    back.destination.y = startY - done.destination.height - 20.0f;
-    DrawText("Back to menu: ", back.destination.x - 200, startY - back.destination.height - 20.0f, 28,WHITE);
-    check_hover(&back,camera);
-    check_back(&back, camera, gm);
-    drawButton(back);
-
-    EndMode2D();
-    EndDrawing();
+   EndMode2D();
+   EndDrawing();
 }

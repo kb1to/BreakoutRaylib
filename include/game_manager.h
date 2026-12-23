@@ -21,6 +21,10 @@ typedef struct {
     bool game_loaded;
     bool game_playing;
     bool bricks;
+    int balls;
+    int actual_score;
+    int high_score;
+    int bricks_cracked;
 }GameManager;
 
 
